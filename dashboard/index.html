@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="NodePulse is a real-time system monitoring and alerting platform.">
+
+    <title>NodePulse | System Monitor</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <div class="brand">
+            <h1>NodePulse<span>.</span></h1>
+            <p>Real-time system monitoring</p>
+        </div>
+
+        <div class="status" id="connectionPill" data-state="ok">
+            <span class="dot"></span>
+            <span id="connectionText">System online</span>
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- SYSTEM HEALTH -->
+        <section class="health-overview" id="healthTile" data-state="ok">
+
+            <p class="section-label">System health overview</p>
+
+            <h2 id="overallHealth">Checking...</h2>
+
+            <p class="health-sub">
+                Live status of your system resources
+            </p>
+
+        </section>
+
+
+        <!-- WELCOME -->
+        <section class="welcome">
+
+            <h2>System overview</h2>
+
+            <p>Monitor your machine's performance in real time.</p>
+
+        </section>
+
+
+        <!-- SYSTEM METRICS -->
+        <section class="metrics">
+
+            <!-- CPU -->
+            <div class="card metric cpu" id="cpuCard" data-state="idle">
+
+                <h3>CPU usage</h3>
+
+                <div class="metric-value" id="cpuUsage">--%</div>
+
+                <canvas id="cpuGauge"></canvas>
+
+                <p>Processor utilization</p>
+
+                <span class="metric-status" id="cpuStatus">
+                    Waiting for data
+                </span>
+
+            </div>
+
+
+            <!-- RAM -->
+            <div class="card metric ram" id="ramCard" data-state="idle">
+
+                <h3>RAM usage</h3>
+
+                <div class="metric-value" id="ramUsage">--%</div>
+
+                <canvas id="ramGauge"></canvas>
+
+                <p>Memory utilization</p>
+
+                <span class="metric-status" id="ramStatus">
+                    Waiting for data
+                </span>
+
+            </div>
+
+
+            <!-- DISK -->
+            <div class="card metric disk" id="diskCard" data-state="idle">
+
+                <h3>Disk usage</h3>
+
+                <div class="metric-value" id="diskUsage">--%</div>
+
+                <canvas id="diskGauge"></canvas>
+
+                <p>Storage utilization</p>
+
+                <span class="metric-status" id="diskStatus">
+                    Waiting for data
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- SYSTEM INFORMATION -->
+        <section class="card system-info">
+
+            <h3>System information</h3>
+
+            <div class="info-row">
+
+                <p>
+                    Hostname
+                    <span id="hostname">Waiting...</span>
+                </p>
+
+                <p>
+                    Last updated
+                    <span id="lastUpdated">--</span>
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- NODEPULSE ALERT MANAGEMENT -->
+        <section class="alert-center">
+
+            <!-- ALERT HEADER -->
+            <div class="alert-heading">
+
+                <div>
+
+                    <p class="section-label">
+                        NODEPULSE / MONITORING
+                    </p>
+
+                    <h2>Alert Management</h2>
+
+                    <p>
+                        Monitor, investigate and track system events.
+                    </p>
+
+                </div>
+
+                <span class="alert-live">
+                    <span class="dot"></span>
+                    LIVE
+                </span>
+
+            </div>
+
+
+            <!-- ALERT SUMMARY -->
+            <div class="alert-summary">
+
+                <div class="alert-stat critical-stat">
+
+                    <span>Critical alerts</span>
+
+                    <strong id="criticalAlertCount">0</strong>
+
+                    <small>Require immediate attention</small>
+
+                </div>
+
+
+                <div class="alert-stat warning-stat">
+
+                    <span>Warning alerts</span>
+
+                    <strong id="warningAlertCount">0</strong>
+
+                    <small>Require attention soon</small>
+
+                </div>
+
+
+                <div class="alert-stat info-stat">
+
+                    <span>Informational</span>
+
+                    <strong id="infoAlertCount">0</strong>
+
+                    <small>System notifications</small>
+
+                </div>
+
+
+                <div class="alert-stat resolved-stat">
+
+                    <span>Resolved today</span>
+
+                    <strong id="resolvedAlertCount">0</strong>
+
+                    <small>Issues fixed</small>
+
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTERS -->
+            <div class="alert-toolbar">
+
+                <input
+                    type="search"
+                    id="alertSearch"
+                    placeholder="Search alerts by hostname or metric..."
+                >
+
+                <select id="severityFilter">
+
+                    <option value="ALL">All severities</option>
+
+                    <option value="CRITICAL">Critical</option>
+
+                    <option value="WARNING">Warning</option>
+
+                </select>
+
+                <button
+                    id="cardViewBtn"
+                    class="view-btn active"
+                    type="button"
+                >
+                    Cards
+                </button>
+
+                <button
+                    id="tableViewBtn"
+                    class="view-btn"
+                    type="button"
+                >
+                    Table
+                </button>
+
+            </div>
+
+
+            <!-- ACTIVE ALERTS -->
+            <div class="alert-section-heading">
+
+                <h3>Active Alerts</h3>
+
+                <span id="activeAlertLabel">0 active</span>
+
+                <span id="activeAlertCount" hidden>0</span>
+
+            </div>
+
+
+            <div id="activeAlertsList" class="alert-grid">
+
+                <p class="empty-alert">
+                    Loading active alerts...
+                </p>
+
+            </div>
+
+
+            <!-- ALERT HISTORY -->
+            <div class="alert-history-section">
+
+                <div class="alert-section-heading">
+
+                    <h3>Alert History</h3>
+
+                    <span>Recent events</span>
+
+                </div>
+
+
+                <div id="alertHistoryList" class="alert-history-list">
+
+                    <p class="empty-alert">
+                        Loading alert history...
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- LIVE PERFORMANCE CHART -->
+        <section class="card chart-card">
+
+            <div class="chart-head">
+
+                <h3>CPU and RAM performance</h3>
+
+                <div class="legend">
+
+                    <span>
+                        <i style="background:#3b82f6"></i>
+                        CPU
+                    </span>
+
+                    <span>
+                        <i style="background:#8b5cf6"></i>
+                        RAM
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="chart-wrap">
+
+                <canvas id="performanceChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORICAL PERFORMANCE CHART -->
+        <section class="card chart-card">
+
+            <div class="chart-head">
+
+                <h3>Historical performance</h3>
+
+                <div class="legend">
+
+                    <span>
+                        <i style="background:#3b82f6"></i>
+                        CPU
+                    </span>
+
+                    <span>
+                        <i style="background:#8b5cf6"></i>
+                        RAM
+                    </span>
+
+                    <span>
+                        <i style="background:#22c55e"></i>
+                        Disk
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <p class="history-subtitle">
+                Previously recorded system metrics
+            </p>
+
+
+            <div class="chart-wrap">
+
+                <canvas id="historyChart"></canvas>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <div>
+                <strong>NodePulse<span>.</span></strong>
+                <p>Real-time system monitoring and alerting platform.</p>
+            </div>
+
+            <div class="footer-meta">
+                <span>JAVA · SPRING BOOT · MYSQL</span>
+                <small>Built for system visibility and reliability.</small>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>NodePulse Monitoring Platform</span>
+            <span>System insights. Simplified.</span>
+        </div>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>

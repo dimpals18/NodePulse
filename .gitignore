@@ -1,0 +1,29 @@
+
+# Database credentials and local configuration
+central-server/application.properties
+.env
+.env.*
+!.env.example
+
+# Maven build output
+**/target/
+**/classpath.txt
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Accidental Spring Boot scaffold in project root
+/.mvn/
+/src/
+/target/
+/pom.xml
+/mvnw
+/mvnw.cmd
+/HELP.md
+/central-server.zip

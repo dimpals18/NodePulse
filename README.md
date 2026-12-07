@@ -4,7 +4,7 @@
 
 NodePulse is a Java-based system monitoring platform that collects CPU, RAM and disk utilization, sends metrics to a central Spring Boot server, stores monitoring data in MySQL, and visualizes system performance through a web dashboard.
 
-It also evaluates resource usage against configurable thresholds and maintains an alert lifecycle, including active and resolved alerts.
+It also evaluates resource usage against predefined thresholds and maintains an alert lifecycle, including active and resolved alerts.
 
 ## Features
 
@@ -28,7 +28,7 @@ flowchart TD
     D["Alert Service"]
     E[("MySQL Database")]
     F["Web Dashboard"]
-    
+
     B --> A
     A -->|"HTTP POST /api/metrics"| C
     C --> D
@@ -122,7 +122,7 @@ Install the following before running NodePulse:
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/dimpals18/NodePulse.git
 cd NodePulse
 ```
 
@@ -154,9 +154,10 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 ```
 
-Set your database password as an environment variable in PowerShell:
+Set your database credentials as environment variables in PowerShell:
 
 ```powershell
+$env:DB_USERNAME="root"
 $env:DB_PASSWORD="YOUR_MYSQL_PASSWORD"
 ```
 
